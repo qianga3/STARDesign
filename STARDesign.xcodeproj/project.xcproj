@@ -10,8 +10,14 @@
       "Base",
     ],
   },
+  "packages": [
+    { "kind": "local", "path": "." },
+  ],
   "files": [
     { "kind": "folder", "path": "STARDesign", "target-membership": [ "STARDesign" ] },
+    { "path": "PROJECT.md" },
+    { "path": "AGENTS.md" },
+    { "kind": "folder", "path": "docs" },
     {
       "kind": "group",
       "name": "Products",
@@ -26,10 +32,18 @@
       "id": "47121FB430C25DDF00C71584",
       "product": "Products/STARDesign.app",
       "product-type": "application",
+      "dependencies": [
+        { "kind": "package", "product-name": "STARUI" },
+        { "kind": "package", "product-name": "STARCore" },
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
         "resources",
+      ],
+      "package-product-members": [
+        { "product-name": "STARUI", "build-phase": { "build-phase": "frameworks" } },
+        { "product-name": "STARCore", "build-phase": { "build-phase": "frameworks" } },
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
