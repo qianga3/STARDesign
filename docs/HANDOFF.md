@@ -10,7 +10,7 @@
 
 - Xcode MCP 在 iPhone 18 Pro 模拟器目标构建成功。Xcode 项目导航显示本地 Package 为 STARDesign。
 - 模拟器确认首页可进入详情并返回。SystemAlertView 和 AlertWindowRootView 均弹出确认框，点击保存后详情显示「已保存」。ToastWindowRootView 可重复显示提示，并会自动关闭。
-- 图片与视频背景详情通过「文件」选择媒体，工程未新增媒体资源。媒体导入未实测。
+- 图片和视频背景详情通过「文件」选择媒体。导入验证见 iPhone Duo 验证记录。
 
 ## CustomPicker 示例
 
@@ -22,6 +22,21 @@
 - 已发布 [0.0.1](https://github.com/qianga3/STARDesign/releases/tag/0.0.1)。
 - 独立 iOS 工程已用 Xcode MCP 同时导入并链接五个产品，示例 App 构建通过。
 - 模块说明、Package 地址和接入步骤见 [README](../README.md)。
+
+## iPhone Duo 适配与交互验证
+
+- Xcode MCP 构建并运行 iPhone Duo（iOS 27.1）。折叠外屏与展开内屏各覆盖目录和 17 个详情页的主要交互。两种尺寸均打开和关闭了半屏、全屏弹层。内屏使用 Device Hub 画布操作，以界面层级和模拟器内屏截图核对结果。
+- [ScalableCarouselView](../Sources/STARUI/UI/ScalableCarouselView.swift) 裁剪到容器边界。点按按 ID 居中，页码随点按和横滑更新，窗口变化按当前页定位。内外屏已验左右点按、横滑、首末卡与返回。
+- 轮播示例使用系统背景、浅色渐变与 `PageIndicatorView`，卡片在 275pt 至 420pt 间适配。外屏第 2 页展开、内屏第 4 页折回，均保持当前页居中。
+- [ScaleRuler](../Sources/STARUI/UI/ScaleRuler.swift) 在视口变化时按已选值重新居中。原版同页展开时 19 跳到 0。最终版外屏选中 20 后展开仍为 20，另一次同进程内屏选到 30 后折叠、再次展开均保持 30 居中。
+- 图片背景在两种状态均验证 PNG 导入、显示和移除。视频背景只验证本地 MP4 路径，移除在外屏验证。
+- 验证范围为示例 App 的单窗口和静止后的折叠切换。横向刻度尺正在拖动时切换、长日志展开以及下拉拉伸过程没有取得验证证据。独立截图扩展的屏幕倍率和示例弹层的多窗口场景选择列为后续按调用场景核验项。
+
+## STAR207 触觉反馈接入
+
+- `import STARUI` 后可调用 [HapticFeedback.play](../Sources/STARUI/Utils/HapticFeedback.swift)。沿用 STAR207 的七种反馈和同类 120 毫秒限频，与 `HapticHelper` 共用全局开关。
+- `ScaleRuler` 默认在选中值变化时播放系统选择反馈。显式设置 `rulerHapticStyle` 时使用指定冲击样式。
+- Xcode MCP 构建成功。在 iPhone 18 Pro Max 模拟器上验证初始 15 居中、往返横滑 15 → 19 → 15 后仍居中，且可返回目录。物理震感以真机为准。
 
 ## 接续
 

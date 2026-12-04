@@ -141,24 +141,83 @@ struct BinarySwitcherDemo: View {
 
 struct CarouselDemo: View {
     @State private var currentPage = 0
-    private let colors: [Color] = [.indigo, .blue, .teal, .purple]
+    @ScaledMetric(relativeTo: .title2) private var cardHeight: CGFloat = 216
+
+    private let cards = [
+        Card(title: "点按居中", detail: "轻点两侧露出的卡片，将它移到正中。", tint: .blue),
+        Card(title: "横滑换页", detail: "左右滑动，继续浏览前后的卡片。", tint: .teal),
+        Card(title: "缩放预览", detail: "当前卡片居中放大，两侧保留预览。", tint: .indigo),
+        Card(title: "窗口适配", detail: "展开或折叠时，继续停在当前卡片。", tint: .orange)
+    ]
 
     var body: some View {
-        VStack(spacing: 18) {
-            ScalableCarouselView(itemCount: colors.count, currentPage: $currentPage, cardWidth: 220) { index in
-                Text("卡片 \(index + 1)")
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(Color.white)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(colors[index], in: RoundedRectangle(cornerRadius: 16))
-            }
-            .frame(height: 160)
+        GeometryReader { geometry in
+            ScrollView {
+                VStack(spacing: 16) {
+                    ScalableCarouselView(
+                        itemCount: cards.count,
+                        currentPage: $currentPage,
+                        cardWidth: min(geometry.size.width * 0.72, 420),
+                        spacing: 12,
+                        minScale: 0.93
+                    ) { index in
+                        cardView(for: cards[index])
+                    }
+                    .frame(height: cardHeight)
 
-            Text("第 \(currentPage + 1) 张，共 \(colors.count) 张")
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
+                    PageIndicatorView(
+                        totalPages: cards.count,
+                        currentPage: currentPage,
+                        selectedColor: .primary,
+                        normalColor: .secondary.opacity(0.32),
+                        selectedSize: CGSize(width: 7, height: 7),
+                        normalSize: CGSize(width: 7, height: 7),
+                        spacing: 8
+                    )
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("当前页")
+                    .accessibilityValue("第 \(currentPage + 1) 页，共 \(cards.count) 页")
+                }
+                .padding(.vertical, 24)
+            }
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .padding(.vertical)
-        .frame(maxHeight: .infinity, alignment: .top)
+        .background(Color(uiColor: .systemGroupedBackground))
+    }
+
+    private func cardView(for card: Card) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 28)
+
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(card.title)
+                .font(.title2.bold())
+                .foregroundStyle(.primary)
+
+            Text(card.detail)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+        .background {
+            shape.fill(
+                LinearGradient(
+                    colors: [card.tint.opacity(0.19), Color(uiColor: .secondarySystemGroupedBackground)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+        }
+        .overlay {
+            shape.strokeBorder(.primary.opacity(0.08))
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private struct Card {
+        let title: LocalizedStringKey
+        let detail: LocalizedStringKey
+        let tint: Color
     }
 }

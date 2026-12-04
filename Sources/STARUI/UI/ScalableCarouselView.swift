@@ -16,6 +16,9 @@ public struct ScalableCarouselView<Content: View>: View {
     /// 边缘卡片的缩放比例（0.0 - 1.0）
     private let minScale: CGFloat
 
+    @State private var scrollPosition: ScrollPosition
+    @State private var isUserScrolling = false
+
     public init(
         itemCount: Int,
         currentPage: Binding<Int>,
@@ -26,6 +29,7 @@ public struct ScalableCarouselView<Content: View>: View {
     ) {
         self.itemCount = itemCount
         _currentPage = currentPage
+        _scrollPosition = State(initialValue: ScrollPosition(id: currentPage.wrappedValue, anchor: .center))
         self.spacing = spacing
         self.cardWidth = cardWidth
         self.minScale = minScale
@@ -37,12 +41,24 @@ public struct ScalableCarouselView<Content: View>: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 cards(for: geometry.size.width)
             }
+            .contentMargins(.horizontal, horizontalPadding(for: geometry.size.width), for: .scrollContent)
             .scrollTargetBehavior(.viewAligned)
+            .scrollPosition($scrollPosition, anchor: .center)
             .coordinateSpace(name: coordinateSpaceName)
+            .onScrollPhaseChange { _, phase in
+                isUserScrolling = phase == .interacting || phase == .decelerating
+            }
+            .onChange(of: geometry.size.width) {
+                scrollPosition.scrollTo(id: currentPage, anchor: .center)
+            }
             .onPreferenceChange(CardPositionPreferenceKey.self) { positions in
-                updateCurrentPage(with: positions)
+                if isUserScrolling {
+                    updateCurrentPage(with: positions)
+                }
             }
         }
+        .clipped()
+        .contentShape(Rectangle())
     }
 
     @ViewBuilder
@@ -52,7 +68,6 @@ public struct ScalableCarouselView<Content: View>: View {
                 card(for: index, screenWidth: screenWidth)
             }
         }
-        .padding(.horizontal, horizontalPadding(for: screenWidth))
         .scrollTargetLayout()
     }
 
@@ -64,6 +79,15 @@ public struct ScalableCarouselView<Content: View>: View {
 
             content(index)
                 .frame(width: cardWidth)
+                .contentShape(Rectangle())
+                .simultaneousGesture(
+                    TapGesture().onEnded { _ in
+                        withAnimation {
+                            currentPage = index
+                            scrollPosition.scrollTo(id: index, anchor: .center)
+                        }
+                    }
+                )
                 .scaleEffect(transform.scale)
                 .offset(x: transform.offset)
                 .preference(
@@ -104,7 +128,8 @@ public struct ScalableCarouselView<Content: View>: View {
     }
 
     private func updateCurrentPage(with positions: [CardPosition]) {
-        guard let closestCard = positions.min(by: { abs($0.center - $0.screenCenter) < abs($1.center - $1.screenCenter) }) else {
+        guard let closestCard = positions.min(by: { abs($0.center - $0.screenCenter) < abs($1.center - $1.screenCenter) }),
+              closestCard.index != currentPage else {
             return
         }
 

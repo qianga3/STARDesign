@@ -45,16 +45,12 @@ public struct ScaleRuler: View {
 
     // 行为
     private var enableSnapping: Bool = true
-    private var hapticStyle: UIImpactFeedbackGenerator.FeedbackStyle = .soft
+    private var hapticStyle: UIImpactFeedbackGenerator.FeedbackStyle?
 
-    @StoredState
-    private var scrollPosition: Int?
-    @StoredState
-    private var containerSize: CGSize = .zero
     @StoredState
     private var tickPositions: [Int: CGFloat] = [:]
     @StoredState
-    private var isInitializing: Bool = true
+    private var isScrolling = false
 
     public init(
         selectedValue: Binding<Double>,
@@ -78,15 +74,17 @@ public struct ScaleRuler: View {
     @ViewBuilder
     private var contentView: some View {
         GeometryReader { containerGeometry in
+            let viewport = mainAxisSize(of: containerGeometry.size)
+
             ScrollViewReader { proxy in
                 ZStack {
                     ScrollView(axis, showsIndicators: false) {
-                        scrollViewContent
+                        scrollViewContent(viewport: viewport)
                     }
-                    .scrollPosition(id: $scrollPosition, anchor: .center)
-                    .onScrollPhaseChange { _, newPhase in
-                        if newPhase == .idle, !isInitializing {
-                            snapToNearestTick(proxy: proxy)
+                    .onScrollPhaseChange { previousPhase, phase in
+                        isScrolling = phase == .interacting || phase == .decelerating
+                        if phase == .idle && (previousPhase == .interacting || previousPhase == .decelerating) {
+                            finishScrolling(at: viewport / 2, proxy: proxy)
                         }
                     }
 
@@ -96,24 +94,25 @@ public struct ScaleRuler: View {
                     centerIndicator
                 }
                 .coordinateSpace(.named("ruler"))
-                .onAppear {
-                    containerSize = containerGeometry.size
+                .onChange(of: tickPositions.isEmpty) { _, isEmpty in
+                    guard !isEmpty else { return }
+                    proxy.scrollTo(valueToIndex(selectedValue), anchor: .center)
                 }
-                .onChange(of: containerGeometry.size) { _, newSize in
-                    containerSize = newSize
+                .onChange(of: viewport) {
+                    proxy.scrollTo(valueToIndex(selectedValue), anchor: .center)
                 }
                 .onChange(of: selectedValue) { _, _ in
-                    HapticHelper.shared.impact(style: hapticStyle)
+                    if let hapticStyle {
+                        HapticHelper.shared.impact(style: hapticStyle)
+                    } else {
+                        HapticFeedback.play(.selection)
+                    }
                 }
                 .onPreferenceChange(TickPositionPreferenceKey.self) { positions in
                     tickPositions = positions
-                    updateSelectionDuringScroll(positions: positions)
-                }
-                .task {
-                    scrollPosition = valueToIndex(selectedValue)
-                    proxy.scrollTo(scrollPosition, anchor: .center)
-                    try? await Task.sleep(for: .milliseconds(400))
-                    isInitializing = false
+                    if isScrolling, let index = nearestTick(to: viewport / 2, in: positions) {
+                        selectTick(index)
+                    }
                 }
             }
         }
@@ -121,7 +120,7 @@ public struct ScaleRuler: View {
 
     /// 滚动视图内容
     @ViewBuilder
-    private var scrollViewContent: some View {
+    private func scrollViewContent(viewport: CGFloat) -> some View {
         Group {
             if axis == .vertical {
                 LazyVStack(spacing: tickSpacing) {
@@ -130,7 +129,7 @@ public struct ScaleRuler: View {
                             .id(tickIndex)
                     }
                 }
-                .padding(.vertical, (mainAxisSize(of: containerSize) - tickWidth) / 2)
+                .padding(.vertical, (viewport - tickWidth) / 2)
             } else {
                 LazyHStack(spacing: tickSpacing) {
                     ForEach(generateTickIndices(), id: \.self) { tickIndex in
@@ -138,7 +137,7 @@ public struct ScaleRuler: View {
                             .id(tickIndex)
                     }
                 }
-                .padding(.horizontal, (mainAxisSize(of: containerSize) - tickWidth) / 2)
+                .padding(.horizontal, (viewport - tickWidth) / 2)
             }
         }
     }
@@ -409,11 +408,6 @@ public struct ScaleRuler: View {
         axis == .vertical ? frame.midY : frame.midX
     }
 
-    /// 容器中心位置
-    private var rulerCenter: CGFloat {
-        mainAxisSize(of: containerSize) / 2
-    }
-
     /// 将值转换为索引
     private func valueToIndex(_ value: Double) -> Int {
         Int(round((value - minValue) / step))
@@ -441,31 +435,28 @@ public struct ScaleRuler: View {
         }
     }
 
-    /// 在滚动时实时更新选中值
-    private func updateSelectionDuringScroll(positions: [Int: CGFloat]) {
-        guard !isInitializing, !positions.isEmpty else { return }
-        guard let nearestIndex = findNearestTickIndex(from: positions) else { return }
+    /// 在用户滑动结束时更新选中值，并按配置对齐刻度。
+    private func finishScrolling(at center: CGFloat, proxy: ScrollViewProxy) {
+        guard let index = nearestTick(to: center, in: tickPositions) else { return }
 
-        let newValue = indexToValue(nearestIndex)
-        if selectedValue != newValue {
-            selectedValue = newValue
+        selectTick(index)
+        if enableSnapping {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.8, blendDuration: 0.2)) {
+                proxy.scrollTo(index, anchor: .center)
+            }
         }
     }
 
-    /// 在滚动结束时自动对齐到最近刻度
-    private func snapToNearestTick(proxy: ScrollViewProxy) {
-        guard enableSnapping, !tickPositions.isEmpty else { return }
-        guard let targetIndex = findNearestTickIndex(from: tickPositions) else { return }
-
-        selectedValue = indexToValue(targetIndex)
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.8, blendDuration: 0.2)) {
-            proxy.scrollTo(targetIndex, anchor: .center)
+    private func selectTick(_ index: Int) {
+        let value = indexToValue(index)
+        if selectedValue != value {
+            selectedValue = value
         }
     }
 
     /// 查找距离中心最近的刻度索引
-    private func findNearestTickIndex(from positions: [Int: CGFloat]) -> Int? {
-        positions.min(by: { abs($0.value - rulerCenter) < abs($1.value - rulerCenter) })?.key
+    private func nearestTick(to center: CGFloat, in positions: [Int: CGFloat]) -> Int? {
+        positions.min(by: { abs($0.value - center) < abs($1.value - center) })?.key
     }
 }
 
@@ -610,7 +601,7 @@ extension ScaleRuler {
         return ruler
     }
 
-    /// 触觉反馈样式
+    /// 指定冲击触感样式，默认使用系统选择反馈。
     public func rulerHapticStyle(_ style: UIImpactFeedbackGenerator.FeedbackStyle) -> ScaleRuler {
         var ruler = self
         ruler.hapticStyle = style
