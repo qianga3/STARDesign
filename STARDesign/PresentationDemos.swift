@@ -5,17 +5,22 @@ import UIKit
 
 struct CustomNavigationBarDemo: View {
     @Environment(\.dismiss) private var dismiss
+    @State private var backgroundStyle: CustomNavigationBarBackgroundStyle = .gradient
+
+    private let pageBackground = Color(uiColor: .systemBackground)
+    private let rowTints: [Color] = [.pink, .orange, .teal, .purple, .blue]
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("向上滚动查看导航栏背景变化")
                     .font(.title2.bold())
-                ForEach(1...16, id: \.self) { row in
-                    Text("列表内容 \(row)")
+                ForEach(0..<16, id: \.self) { row in
+                    let tint = rowTints[row % rowTints.count]
+                    Text("列表内容 \(row + 1)")
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding()
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                        .background(tint.opacity(0.3), in: RoundedRectangle(cornerRadius: 12))
                 }
             }
             .padding()
@@ -25,12 +30,29 @@ struct CustomNavigationBarDemo: View {
             leading: { Button("返回") { dismiss() } },
             config: CustomNavigationBarConfig(
                 titleColor: .primary,
-                backgroundColors: [.indigo.opacity(0.25), .blue.opacity(0.18)],
+                backgroundColors: [ pageBackground],
                 horizontalPadding: 14,
-                initialBackgroundOpacity: 0.12
+                initialBackgroundOpacity: 0.7,
+                backgroundStyle: backgroundStyle
             )
         )
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            backgroundStylePicker
+        }
+        .background(pageBackground, ignoresSafeAreaEdges: .all)
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private var backgroundStylePicker: some View {
+        Picker("Navigation Bar Background", selection: $backgroundStyle) {
+            Text("Gradient").tag(CustomNavigationBarBackgroundStyle.gradient)
+            Text("Clear").tag(CustomNavigationBarBackgroundStyle.clear)
+            Text("Frosted").tag(CustomNavigationBarBackgroundStyle.frosted)
+        }
+        .pickerStyle(.segmented)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(pageBackground)
     }
 }
 

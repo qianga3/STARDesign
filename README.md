@@ -7,7 +7,7 @@ STARDesign 是面向 iOS 的 Swift Package，包含基础工具、SwiftUI 组件
 | 模块 | 功能 |
 | --- | --- |
 | [STARCore](Sources/STARCore) | 日志、网络状态监控、任务状态，以及 Bundle、Date 和 String 常用扩展。 |
-| [STARUI](Sources/STARUI) | SwiftUI 组件和修饰器，包括进度条、选择器、刻度尺、轮播、弹窗、轻提示和多选行。 |
+| [STARUI](Sources/STARUI) | SwiftUI 组件和修饰器，包括进度条、选择器、刻度尺、轮播、导航栏、弹窗、轻提示和多选行。 |
 | [STAREvents](Sources/STAREvents) | 统一上报事件和用户属性，支持 AppsFlyer 和 Mixpanel。 |
 | [STARNetworking](Sources/STARNetworking) | 基于 URLSession 的 HTTP 请求，提供参数编码、插件接口和 SSE 事件流。 |
 | [STARPayments](Sources/STARPayments) | 基于 RevenueCat 的应用内购买和订阅，支持查询商品、购买和恢复购买。 |
@@ -27,6 +27,12 @@ https://github.com/qianga3/STARDesign.git
 ## 示例项目
 
 打开 [STARDesign.xcodeproj](STARDesign.xcodeproj) 并运行 `STARDesign`。首页列出组件，点击条目进入独立详情页体验交互。
+
+### CustomNavigationBar
+
+在当前 `main` 分支运行示例 App，从 **STARUI → 导航与弹层 → CustomNavigationBar** 进入。用底部的 **Gradient**、**Clear** 和 **Frosted** 在同一滚动位置比较三种背景。示例的渐变档与滚动区共用系统底色，底缘渐隐。通透和磨砂在列表顶部共用页面背景，滚动后逐步显现系统模糊。
+
+使用 `CustomNavigationBarConfig(backgroundStyle: .frosted)` 选择磨砂，也可以选用 `.clear` 或默认的 `.gradient`。渐变颜色由 `backgroundColors` 配置。 [组件源码](Sources/STARUI/UI/CustomNavigationBar.swift) · [示例代码](STARDesign/PresentationDemos.swift)
 
 ### ToastBannerView
 

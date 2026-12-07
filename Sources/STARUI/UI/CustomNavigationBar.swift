@@ -1,24 +1,42 @@
 import SwiftUI
 
+/// 自定义导航栏的背景样式。
+public enum CustomNavigationBarBackgroundStyle: Hashable, Sendable {
+    /// 随滚动进度改变透明度的颜色渐变。
+    case gradient
+    /// 轻薄的系统材质，保留更多滚动内容的底色。
+    case clear
+    /// 模糊更明显的系统材质。
+    case frosted
+}
+
 /// 自定义导航栏配置
 public struct CustomNavigationBarConfig: Sendable {
     /// 标题字体
     public var titleFont: Font
-    /// 标题颜色
-    public var titleColor: Color
+    /// 标题颜色，默认随背景样式调整。
+    public var titleColor: Color {
+        get { titleColorOverride ?? (backgroundStyle == .gradient ? Color("#F2F2F2") : .primary) }
+        set { titleColorOverride = newValue }
+    }
+
+    private var titleColorOverride: Color?
+
+    /// 背景样式
+    public var backgroundStyle: CustomNavigationBarBackgroundStyle
     /// 背景渐变颜色数组
     public var backgroundColors: [Color]
     /// 导航栏高度
     public var height: CGFloat
     /// 导航栏水平内边距
     public var horizontalPadding: CGFloat
-    /// 背景透明度变化的滚动阈值（默认与 height 相同）
+    /// 渐变背景透明度变化的滚动阈值，传入 nil 时使用 height。
     public var transitionThreshold: CGFloat
 
-    /// 初始背景透明度
+    /// 渐变背景初始透明度
     public var initialBackgroundOpacity: CGFloat
 
-    /// 滚动后背景透明度
+    /// 渐变背景滚动后透明度
     public var scrolledBackgroundOpacity: CGFloat
 
     public init(
@@ -29,10 +47,12 @@ public struct CustomNavigationBarConfig: Sendable {
         horizontalPadding: CGFloat = 6,
         transitionThreshold: CGFloat? = 120,
         initialBackgroundOpacity: CGFloat = 0,
-        scrolledBackgroundOpacity: CGFloat = 1
+        scrolledBackgroundOpacity: CGFloat = 1,
+        backgroundStyle: CustomNavigationBarBackgroundStyle = .gradient
     ) {
         self.titleFont = titleFont ?? .system(size: 20, weight: .medium)
-        self.titleColor = titleColor ?? Color("#F2F2F2")
+        self.titleColorOverride = titleColor
+        self.backgroundStyle = backgroundStyle
         self.backgroundColors = backgroundColors
         self.height = height
         self.horizontalPadding = horizontalPadding
@@ -65,6 +85,13 @@ struct CustomNavigationBarModifier<LeadingView: View, TitleView: View, TrailingV
     /// 初始偏移量（用于补偿 ScrollView 的初始位置）
     @StoredState
     private var initialOffset: CGFloat? = nil
+    @StoredState
+    private var glassProgress: CGFloat = 0
+
+    private struct ScrollMetrics: Equatable {
+        let offset: CGFloat
+        let glassProgress: CGFloat
+    }
 
     /// 修正后的滚动偏移量（减去初始偏移）
     private var adjustedOffset: CGFloat {
@@ -84,14 +111,17 @@ struct CustomNavigationBarModifier<LeadingView: View, TitleView: View, TrailingV
 
     func body(content: Content) -> some View {
         content
-            .onScrollGeometryChange(for: CGFloat.self) { geometry in
-                geometry.contentOffset.y
-            } action: { _, newValue in
-                // 首次非零偏移时记录初始值，用于后续补偿
-                if initialOffset == nil, newValue != 0 {
-                    initialOffset = newValue
+            .onScrollGeometryChange(for: ScrollMetrics.self) { geometry in
+                let offset = geometry.contentOffset.y
+                let distance = offset + geometry.contentInsets.top
+                return ScrollMetrics(offset: offset, glassProgress: min(max(distance / 40, 0), 1))
+            } action: { _, metrics in
+                // 保留渐变对 ScrollView 初始偏移的补偿。
+                if initialOffset == nil, metrics.offset != 0 {
+                    initialOffset = metrics.offset
                 }
-                scrollOffset = newValue
+                scrollOffset = metrics.offset
+                glassProgress = metrics.glassProgress
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 navigationBarContainer
@@ -107,20 +137,9 @@ struct CustomNavigationBarModifier<LeadingView: View, TitleView: View, TrailingV
             let backgroundHeight = safeAreaTop + config.height
 
             ZStack(alignment: .topLeading) {
-                // 背景层
-                VStack(spacing: 0) {
-                    LinearGradient(
-                        colors: config.backgroundColors,
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .opacity(backgroundOpacity)
-                    .frame(height: backgroundHeight)
-
-                    Spacer(minLength: 0)
+                if config.backgroundStyle == .gradient {
+                    gradientBackground(height: backgroundHeight)
                 }
-                .frame(maxWidth: .infinity)
-                .ignoresSafeArea(edges: .top)
 
                 // 导航栏内容
                 ZStack {
@@ -138,9 +157,56 @@ struct CustomNavigationBarModifier<LeadingView: View, TitleView: View, TrailingV
                 }
                 .frame(height: config.height)
                 .padding(.horizontal, config.horizontalPadding)
+                .background {
+                    if glassProgress > 0 {
+                        glassBackground
+                    }
+                }
             }
         }
         .frame(height: config.height)
+    }
+
+    private func gradientBackground(height: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: config.backgroundColors, startPoint: .top, endPoint: .bottom)
+                .opacity(backgroundOpacity)
+                .frame(height: height)
+
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity)
+        .ignoresSafeArea(edges: .top)
+    }
+
+    @ViewBuilder
+    private var glassBackground: some View {
+        switch config.backgroundStyle {
+        case .gradient:
+            EmptyView()
+        case .clear:
+            glassSurface(.ultraThinMaterial, tintOpacity: 0.05)
+        case .frosted:
+            glassSurface(.thinMaterial, tintOpacity: 0.15)
+        }
+    }
+
+    private func glassSurface(_ material: Material, tintOpacity: Double) -> some View {
+        Rectangle()
+            .fill(material)
+            .overlay {
+                Rectangle().fill(Color.white.opacity(tintOpacity))
+            }
+            .mask {
+                LinearGradient(
+                    stops: [.init(color: .black, location: 0.88), .init(color: .clear, location: 1)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+            .ignoresSafeArea(.container, edges: [.top, .horizontal])
+            .opacity(glassProgress)
+            .allowsHitTesting(false)
     }
 }
 

@@ -2,14 +2,14 @@
 
 ## 当前状态
 
-- Swift Package 名为 STARDesign。[Package.swift](../Package.swift) 位于仓库根目录，五个产品的源码在 `Sources/`。
-- 示例 App 引用同仓库的本地 Package。[组件目录](../STARDesign/ContentView.swift) 以控件、导航与弹层、外观三组展示 19 个入口，每项进入独立详情。
-- 项目说明、规则、交接、资料索引和记忆均可在 Xcode 项目导航查看。
+- [STARDesign](../Package.swift) 的五个产品在 `Sources/`。示例 App 引用本地 Package，[目录](../STARDesign/ContentView.swift) 有 19 个独立详情。
+- 项目资料在 Xcode 项目导航可查阅。
 
 ## 验证
 
+- 导航栏三档效果已确认。iPhone 18 Pro Max 已验首屏同色与同位置切换。Duo 已验展开保留通透和滚动位置。
 - iPhone 18 Pro Max 已验顶部 Toast 连续触发后重新入场并重新计时，支持下落和淡入、查看更新，上划无响应。效果已确认。
-- CodeGraph 已同步，已检索 Toast 和 OB 的示例入口与组件。
+- CodeGraph 已同步，已检索导航栏、Toast 和 OB 的入口与组件。
 - 模拟器确认首页可进入详情并返回。SystemAlertView 和 AlertWindowRootView 均弹出确认框，点击保存后详情显示「已保存」。ToastWindowRootView 可重复显示提示，并会自动关闭。
 - 图片和视频背景详情通过「文件」选择媒体。导入验证见 iPhone Duo 验证记录。
 
