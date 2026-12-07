@@ -5,7 +5,7 @@ struct ContentView: View {
         NavigationStack {
             List {
                 Section("控件") {
-                    links([.progress, .indicator, .ruler, .picker, .switcher, .carousel])
+                    links([.progress, .indicator, .ruler, .picker, .switcher, .carousel, .onboardingMultiSelect])
                 }
 
                 Section("导航与弹层") {
@@ -42,6 +42,7 @@ private enum DemoComponent: String {
     case picker = "CustomPicker"
     case switcher = "BinarySwitcher"
     case carousel = "ScalableCarouselView"
+    case onboardingMultiSelect = "OB Multi-Select"
     case navigationBar = "CustomNavigationBar"
     case alert = "SystemAlertView"
     case alertWindow = "AlertWindowRootView"
@@ -63,6 +64,7 @@ private enum DemoComponent: String {
         case .picker: CustomPickerDemo()
         case .switcher: BinarySwitcherDemo()
         case .carousel: CarouselDemo()
+        case .onboardingMultiSelect: OnboardingMultiSelectDemo()
         case .navigationBar: CustomNavigationBarDemo()
         case .alert: AlertDemo(inWindow: false)
         case .alertWindow: AlertDemo(inWindow: true)

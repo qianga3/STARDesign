@@ -3,7 +3,7 @@
 ## 当前状态
 
 - Swift Package 名为 STARDesign。[Package.swift](../Package.swift) 位于仓库根目录，五个产品的源码在 `Sources/`。
-- 示例 App 引用同仓库的本地 Package。[组件目录](../STARDesign/ContentView.swift) 以控件、导航与弹层、外观三组展示 17 个入口，每项进入独立详情。
+- 示例 App 引用同仓库的本地 Package。[组件目录](../STARDesign/ContentView.swift) 以控件、导航与弹层、外观三组展示 18 个入口，每项进入独立详情。
 - 项目说明、规则、交接、资料索引和记忆均可在 Xcode 项目导航查看。
 
 ## 验证
@@ -37,6 +37,12 @@
 - `import STARUI` 后可调用 [HapticFeedback.play](../Sources/STARUI/Utils/HapticFeedback.swift)。沿用 STAR207 的七种反馈和同类 120 毫秒限频，与 `HapticHelper` 共用全局开关。
 - `ScaleRuler` 默认在选中值变化时播放系统选择反馈。显式设置 `rulerHapticStyle` 时使用指定冲击样式。
 - Xcode MCP 构建成功。在 iPhone 18 Pro Max 模拟器上验证初始 15 居中、往返横滑 15 → 19 → 15 后仍居中，且可返回目录。物理震感以真机为准。
+
+## OB 多选示例
+
+- OB Multi-Select 配色用十六进制字符串，左侧共用一张原图。渐变在安全区上方结束，实色覆盖底部，禁用按钮用实色 `#ECEAE3`。
+- Xcode MCP 在 iPhone 18 Pro Max 模拟器构建。核对滚动、回弹后的底色，以及选中后点击按钮边缘。
+- CodeGraph 本地索引已建立，已检索 Demo 入口与两个组件。
 
 ## 接续
 

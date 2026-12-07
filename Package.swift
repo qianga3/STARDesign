@@ -27,7 +27,8 @@ let package = Package(
             dependencies: [
                 "STARCore",
                 .product(name: "Kingfisher", package: "Kingfisher")
-            ]
+            ],
+            resources: [.process("Resources")]
         ),
         .target(
             name: "STAREvents",
