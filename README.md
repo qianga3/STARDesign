@@ -28,6 +28,12 @@ https://github.com/qianga3/STARDesign.git
 
 打开 [STARDesign.xcodeproj](STARDesign.xcodeproj) 并运行 `STARDesign`。首页列出组件，点击条目进入独立详情页体验交互。
 
+### ToastBannerView
+
+在当前 `main` 分支运行示例 App，从 **STARUI → 导航与弹层 → ToastBannerView** 进入。选择 **Drop + fade** 或 **Fade**，再连续点击 **Simulate browsing update** 和 **Simulate editing update**。新提示触发时，旧提示立即隐藏，新提示从头播放所选动画并重新计时。连续触发相同内容也会重播。编辑提示可以点击 **View update**，关闭提示并更新计数。
+
+在 SwiftUI 页面顶部叠加 `ToastBannerView(modal:)`，用同一个 `ToastModal` 调用 `presentBanner`。可以指定显示时长、入场动画和操作按钮。 [示例代码](STARDesign/PresentationDemos.swift)
+
 ### OB Multi-Select
 
 在当前分支运行示例 App，从 **STARUI → 控件 → OB Multi-Select** 进入。可以多选或取消，滚动时底部按钮保持固定。选中至少一项后，点击 **Continue** 查看已选内容。

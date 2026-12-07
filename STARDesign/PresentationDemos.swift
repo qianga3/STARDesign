@@ -125,6 +125,40 @@ struct ToastDemo: View {
     }
 }
 
+struct ToastBannerDemo: View {
+    @State private var modal = ToastModal()
+    @State private var animation: ToastBannerAnimation = .drop
+    @State private var updatesOpened = 0
+
+    var body: some View {
+        Form {
+            Picker("Entrance animation", selection: $animation) {
+                Text("Drop + fade").tag(ToastBannerAnimation.drop)
+                Text("Fade").tag(ToastBannerAnimation.fade)
+            }
+            .pickerStyle(.segmented)
+
+            Button("Simulate browsing update") {
+                modal.presentBanner("updated the itinerary", avatarEmoji: "🌸", animation: animation)
+            }
+            Button("Simulate editing update") {
+                modal.presentBanner(
+                    "updated the itinerary",
+                    avatarEmoji: "🌸",
+                    animation: animation,
+                    action: .init("View update") { updatesOpened += 1 }
+                )
+            }
+            LabeledContent("Updates opened", value: updatesOpened.formatted())
+        }
+        .contentMargins(.top, 72, for: .scrollContent)
+        .overlay(alignment: .top) {
+            ToastBannerView(modal: modal)
+        }
+        .onDisappear { modal.dismiss() }
+    }
+}
+
 private func makeDemoWindow<Content: View>(content: (UIWindow) -> Content) -> UIWindow? {
     guard let scene = UIApplication.shared.connectedScenes
         .compactMap({ $0 as? UIWindowScene })

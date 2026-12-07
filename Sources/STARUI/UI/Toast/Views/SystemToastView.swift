@@ -15,10 +15,14 @@ public struct SystemToastView: View {
             Color.clear
                 .ignoresSafeArea()
 
-            if modal.isPresented, let config = modal.currentConfig {
-                toastContent(config: config)
-                    .transition(.scale.combined(with: .opacity))
+            ToastPresentationLayer(isPresented: modal.isPresented) {
+                if let config = modal.currentConfig, config.banner == nil {
+                    toastContent(config: config)
+                        .transition(.scale.combined(with: .opacity))
+                }
             }
+            .id(modal.presentationID)
+            .transition(.identity)
         }
     }
 

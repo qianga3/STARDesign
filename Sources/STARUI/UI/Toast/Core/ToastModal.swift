@@ -10,51 +10,58 @@ public final class ToastModal: ToastPresenting {
     /// 当前 Toast 配置
     public private(set) var currentConfig: ToastConfiguration?
 
+    /// 每次展示的独立标识，可作为 SwiftUI 视图的身份重新播放入场动画。
+    public private(set) var presentationID = UUID()
+
     /// 当前自动隐藏任务
     private var autoDismissTask: Task<Void, Never>?
 
     public init() {}
 
+    /// 通过页面上方的 ToastBannerView 展示短时更新提示。
+    public func presentBanner(
+        _ title: LocalizedStringResource,
+        avatarEmoji: String? = nil,
+        duration: TimeInterval = 3,
+        animation: ToastBannerAnimation = .drop,
+        action: ToastBannerAction? = nil
+    ) {
+        var config = ToastConfiguration(
+            title: String(localized: title),
+            duration: duration,
+            position: .top(offset: 8)
+        )
+        config.banner = ToastBannerDetails(
+            avatarEmoji: avatarEmoji,
+            animation: animation,
+            action: action
+        )
+        present(config: config)
+    }
+
     /// 展示 Toast
     public func present(config: ToastConfiguration) {
-        // 取消旧的自动隐藏任务
         autoDismissTask?.cancel()
-        autoDismissTask = nil
 
-        // 如果当前正在显示 Toast，先立即隐藏
-        let wasPresented = isPresented
-        if wasPresented {
-            isPresented = false
+        // 首次展示沿用默认动画，替换时由新视图自行入场。
+        withAnimation(isPresented ? nil : .default) {
+            presentationID = UUID()
+            currentConfig = config
+            isPresented = true
         }
 
-        // 设置新配置
-        currentConfig = config
+        let duration = config.duration
+        guard duration > 0 else {
+            autoDismissTask = nil
+            return
+        }
 
-        // 创建显示和自动隐藏任务
         autoDismissTask = Task { @MainActor in
-            // 如果之前有显示，等待消失动画完成
-            if wasPresented {
-                try? await Task.sleep(for: .seconds(0.1))
-            }
-
-            // 检查任务是否被取消
+            try? await Task.sleep(for: .seconds(duration))
             guard !Task.isCancelled else { return }
 
-            // 显示新的 Toast
-            withAnimation {
-                isPresented = true
-            }
-
-            // 如果 duration > 0，自动隐藏
-            if config.duration > 0 {
-                try? await Task.sleep(for: .seconds(config.duration))
-                // 检查任务是否被取消
-                guard !Task.isCancelled else { return }
-
-                withAnimation {
-                    isPresented = false
-                }
-            }
+            autoDismissTask = nil
+            hide()
         }
     }
 
@@ -63,9 +70,15 @@ public final class ToastModal: ToastPresenting {
         // 取消自动隐藏任务
         autoDismissTask?.cancel()
         autoDismissTask = nil
+        hide()
+    }
 
+    private func hide() {
         withAnimation {
             isPresented = false
+            if currentConfig?.banner != nil {
+                currentConfig = nil
+            }
         }
     }
 }

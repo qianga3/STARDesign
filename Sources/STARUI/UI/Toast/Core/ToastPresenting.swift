@@ -37,6 +37,7 @@ public struct ToastConfiguration: Sendable {
     public let appearance: ToastAppearance
     /// Toast 显示位置
     public let position: ToastPosition
+    var banner: ToastBannerDetails?
 
     public init(
         type: ToastType = .info,
@@ -53,6 +54,31 @@ public struct ToastConfiguration: Sendable {
         self.appearance = appearance
         self.position = position
     }
+}
+
+/// 顶部 Toast 的入场动画。
+public enum ToastBannerAnimation: Hashable, Sendable {
+    /// 原地淡入。
+    case fade
+    /// 从上方落位，同时淡入。
+    case drop
+}
+
+/// 顶部 Toast 的可选操作。
+public struct ToastBannerAction: Sendable {
+    let title: LocalizedStringResource
+    let handler: @MainActor @Sendable () -> Void
+
+    public init(_ title: LocalizedStringResource, action: @escaping @MainActor @Sendable () -> Void) {
+        self.title = title
+        self.handler = action
+    }
+}
+
+struct ToastBannerDetails: Sendable {
+    let avatarEmoji: String?
+    let animation: ToastBannerAnimation
+    let action: ToastBannerAction?
 }
 
 /// Toast 类型

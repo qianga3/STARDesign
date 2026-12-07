@@ -9,7 +9,7 @@ struct ContentView: View {
                 }
 
                 Section("导航与弹层") {
-                    links([.navigationBar, .alert, .alertWindow, .toast, .toastWindow, .presentation, .logs])
+                    links([.navigationBar, .alert, .alertWindow, .toast, .toastWindow, .toastBanner, .presentation, .logs])
                 }
 
                 Section("外观") {
@@ -48,6 +48,7 @@ private enum DemoComponent: String {
     case alertWindow = "AlertWindowRootView"
     case toast = "SystemToastView"
     case toastWindow = "ToastWindowRootView"
+    case toastBanner = "ToastBannerView"
     case presentation = "PresentationRootView"
     case logs = "AppLogViewerView"
     case gradient = "gradientForeground"
@@ -70,6 +71,7 @@ private enum DemoComponent: String {
         case .alertWindow: AlertDemo(inWindow: true)
         case .toast: ToastDemo(inWindow: false)
         case .toastWindow: ToastDemo(inWindow: true)
+        case .toastBanner: ToastBannerDemo()
         case .presentation: PresentationDemo()
         case .logs: AppLogViewerDemo()
         case .gradient: GradientForegroundDemo()

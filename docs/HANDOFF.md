@@ -1,14 +1,15 @@
-# 当前交接 · 2026-12-04
+# 当前交接 · 2026-12-07
 
 ## 当前状态
 
 - Swift Package 名为 STARDesign。[Package.swift](../Package.swift) 位于仓库根目录，五个产品的源码在 `Sources/`。
-- 示例 App 引用同仓库的本地 Package。[组件目录](../STARDesign/ContentView.swift) 以控件、导航与弹层、外观三组展示 18 个入口，每项进入独立详情。
+- 示例 App 引用同仓库的本地 Package。[组件目录](../STARDesign/ContentView.swift) 以控件、导航与弹层、外观三组展示 19 个入口，每项进入独立详情。
 - 项目说明、规则、交接、资料索引和记忆均可在 Xcode 项目导航查看。
 
 ## 验证
 
-- Xcode MCP 在 iPhone 18 Pro 模拟器目标构建成功。Xcode 项目导航显示本地 Package 为 STARDesign。
+- iPhone 18 Pro Max 已验顶部 Toast 连续触发后重新入场并重新计时，支持下落和淡入、查看更新，上划无响应。效果已确认。
+- CodeGraph 已同步，已检索 Toast 和 OB 的示例入口与组件。
 - 模拟器确认首页可进入详情并返回。SystemAlertView 和 AlertWindowRootView 均弹出确认框，点击保存后详情显示「已保存」。ToastWindowRootView 可重复显示提示，并会自动关闭。
 - 图片和视频背景详情通过「文件」选择媒体。导入验证见 iPhone Duo 验证记录。
 
@@ -42,7 +43,6 @@
 
 - OB Multi-Select 配色用十六进制字符串，左侧共用一张原图。渐变在安全区上方结束，实色覆盖底部，禁用按钮用实色 `#ECEAE3`。
 - Xcode MCP 在 iPhone 18 Pro Max 模拟器构建。核对滚动、回弹后的底色，以及选中后点击按钮边缘。
-- CodeGraph 本地索引已建立，已检索 Demo 入口与两个组件。
 
 ## 接续
 
