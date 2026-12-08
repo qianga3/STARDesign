@@ -28,6 +28,12 @@ https://github.com/qianga3/STARDesign.git
 
 打开 [STARDesign.xcodeproj](STARDesign.xcodeproj) 并运行 `STARDesign`。首页列出组件，点击条目进入独立详情页体验交互。
 
+### TripDetail
+
+从 **STARUI → 交互示例 → TripDetail** 进入 10 天模拟行程。点日期可跳到对应分组，滚动列表会更新当前日期。浏览卡片用大色块，编辑卡片用同色缩略块。
+
+点 **Edit** 或长按卡片进入编辑。按住卡片可在当天或跨天拖动排序，点 **Done** 返回浏览并保留新顺序。两种状态都支持左滑预览两项、三项或四项操作。列表只在切换版式时交接位置。 [示例源码](STARDesign/TripDetail/TripDetailDemo.swift) · [交互说明与验收记录](docs/TripDetail-STAR207.md)
+
 ### CustomNavigationBar
 
 在当前 `main` 分支运行示例 App，从 **STARUI → 导航与弹层 → CustomNavigationBar** 进入。用底部的 **Gradient**、**Clear** 和 **Frosted** 在同一滚动位置比较三种背景。示例的渐变档与滚动区共用系统底色，底缘渐隐。通透和磨砂在列表顶部共用页面背景，滚动后逐步显现系统模糊。

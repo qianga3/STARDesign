@@ -8,3 +8,4 @@
 - [STARUI 源码](../Sources/STARUI) · 组件与修饰器。
 - [示例 App 入口](../STARDesign/STARDesignApp.swift) · SwiftUI 入口。
 - [组件目录](../STARDesign/ContentView.swift) · 列表与详情路由。
+- [TripDetail 交互对照与验收](TripDetail-STAR207.md) · 日期、卡片、贯穿式左滑和编辑排序。 [示例源码](../STARDesign/TripDetail/TripDetailDemo.swift)

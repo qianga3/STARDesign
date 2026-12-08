@@ -1,16 +1,17 @@
-# 当前交接 · 2026-12-07
+# 当前交接 · 2026-12-08
 
 ## 当前状态
 
-- [STARDesign](../Package.swift) 的五个产品在 `Sources/`。示例 App 引用本地 Package，[目录](../STARDesign/ContentView.swift) 有 19 个独立详情。
+- [STARDesign](../Package.swift) 的五个产品在 `Sources/`。示例 App 引用本地 Package，[目录](../STARDesign/ContentView.swift) 有 20 个独立详情。
 - 项目资料在 Xcode 项目导航可查阅。
 
 ## 验证
 
 - 导航栏三档效果已确认。iPhone 18 Pro Max 已验首屏同色与同位置切换。Duo 已验展开保留通透和滚动位置。
 - iPhone 18 Pro Max 已验顶部 Toast 连续触发后重新入场并重新计时，支持下落和淡入、查看更新，上划无响应。效果已确认。
-- CodeGraph 已同步，已检索导航栏、Toast 和 OB 的入口与组件。
-- 模拟器确认首页可进入详情并返回。SystemAlertView 和 AlertWindowRootView 均弹出确认框，点击保存后详情显示「已保存」。ToastWindowRootView 可重复显示提示，并会自动关闭。
+- CodeGraph 已同步，已检索导航栏、Toast、OB 和 TripDetail 的入口与组件。
+- 已验目录往返、两类弹窗保存反馈及窗口 Toast 重复触发与自动关闭。
+- TripDetail 效果已确认。18 Pro 已验连续跨日后 Done、日期定位与列表手势。
 - 图片和视频背景详情通过「文件」选择媒体。导入验证见 iPhone Duo 验证记录。
 
 ## CustomPicker 示例

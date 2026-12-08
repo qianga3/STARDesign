@@ -12,6 +12,10 @@ struct ContentView: View {
                     links([.navigationBar, .alert, .alertWindow, .toast, .toastWindow, .toastBanner, .presentation, .logs])
                 }
 
+                Section("交互示例") {
+                    links([.tripDetail])
+                }
+
                 Section("外观") {
                     links([.gradient, .background, .imageBackground, .videoBackground])
                 }
@@ -43,6 +47,7 @@ private enum DemoComponent: String {
     case switcher = "BinarySwitcher"
     case carousel = "ScalableCarouselView"
     case onboardingMultiSelect = "OB Multi-Select"
+    case tripDetail = "TripDetail"
     case navigationBar = "CustomNavigationBar"
     case alert = "SystemAlertView"
     case alertWindow = "AlertWindowRootView"
@@ -66,6 +71,7 @@ private enum DemoComponent: String {
         case .switcher: BinarySwitcherDemo()
         case .carousel: CarouselDemo()
         case .onboardingMultiSelect: OnboardingMultiSelectDemo()
+        case .tripDetail: TripDetailDemo()
         case .navigationBar: CustomNavigationBarDemo()
         case .alert: AlertDemo(inWindow: false)
         case .alertWindow: AlertDemo(inWindow: true)
