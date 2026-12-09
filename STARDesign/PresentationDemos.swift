@@ -57,9 +57,7 @@ struct CustomNavigationBarDemo: View {
 }
 
 struct AlertDemo: View {
-    let inWindow: Bool
     @State private var modal = AlertModal()
-    @State private var window: UIWindow?
     @State private var result = "尚未选择"
 
     var body: some View {
@@ -68,17 +66,10 @@ struct AlertDemo: View {
             LabeledContent("操作结果", value: result)
         }
         .overlay {
-            if !inWindow {
-                SystemAlertView(modal: modal)
-                    .allowsHitTesting(modal.isPresented)
-            }
+            SystemAlertView(modal: modal)
+                .allowsHitTesting(modal.isPresented)
         }
-        .onDisappear {
-            modal.dismiss()
-            window?.isHidden = true
-            window?.rootViewController = nil
-            window = nil
-        }
+        .onDisappear { modal.dismiss() }
     }
 
     private func show() {
@@ -90,16 +81,6 @@ struct AlertDemo: View {
                 AlertAction(title: "保存") { result = "已保存" }
             ]
         ))
-
-        if inWindow {
-            if let window {
-                window.isHidden = false
-            } else {
-                window = makeDemoWindow { window in
-                    AlertWindowRootView(modal: modal, window: window) { SystemAlertView(modal: $0) }
-                }
-            }
-        }
     }
 }
 

@@ -9,7 +9,7 @@ struct ContentView: View {
                 }
 
                 Section("导航与弹层") {
-                    links([.navigationBar, .alert, .alertWindow, .toast, .toastWindow, .toastBanner, .presentation, .logs])
+                    links([.navigationBar, .alert, .bottomAlertWindow, .toast, .toastWindow, .toastBanner, .presentation, .logs])
                 }
 
                 Section("交互示例") {
@@ -50,7 +50,7 @@ private enum DemoComponent: String {
     case tripDetail = "TripDetail"
     case navigationBar = "CustomNavigationBar"
     case alert = "SystemAlertView"
-    case alertWindow = "AlertWindowRootView"
+    case bottomAlertWindow = "Bottom Alert Window"
     case toast = "SystemToastView"
     case toastWindow = "ToastWindowRootView"
     case toastBanner = "ToastBannerView"
@@ -73,8 +73,8 @@ private enum DemoComponent: String {
         case .onboardingMultiSelect: OnboardingMultiSelectDemo()
         case .tripDetail: TripDetailDemo()
         case .navigationBar: CustomNavigationBarDemo()
-        case .alert: AlertDemo(inWindow: false)
-        case .alertWindow: AlertDemo(inWindow: true)
+        case .alert: AlertDemo()
+        case .bottomAlertWindow: BottomAlertDemosView()
         case .toast: ToastDemo(inWindow: false)
         case .toastWindow: ToastDemo(inWindow: true)
         case .toastBanner: ToastBannerDemo()

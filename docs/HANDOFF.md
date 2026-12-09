@@ -1,4 +1,4 @@
-# 当前交接 · 2026-12-08
+# 当前交接 · 2026-12-09
 
 ## 当前状态
 
@@ -9,8 +9,9 @@
 
 - 导航栏三档效果已确认。iPhone 18 Pro Max 已验首屏同色与同位置切换。Duo 已验展开保留通透和滚动位置。
 - iPhone 18 Pro Max 已验顶部 Toast 连续触发后重新入场并重新计时，支持下落和淡入、查看更新，上划无响应。效果已确认。
-- CodeGraph 已同步，已检索导航栏、Toast、OB 和 TripDetail 的入口与组件。
-- 已验目录往返、两类弹窗保存反馈及窗口 Toast 重复触发与自动关闭。
+- CodeGraph 已同步，已检索 BottomAlert、导航栏、Toast、OB 和 TripDetail。
+- 已验目录往返、系统弹窗保存反馈及窗口 Toast 重复触发与自动关闭。
+- Bottom Alert Window 支持双模式及上下转场。18 Pro 已验落点和三层，软件键盘待验。效果已确认。
 - TripDetail 效果已确认。18 Pro 已验连续跨日后 Done、日期定位与列表手势。
 - 图片和视频背景详情通过「文件」选择媒体。导入验证见 iPhone Duo 验证记录。
 
@@ -21,9 +22,7 @@
 
 ## 0.0.1 发布与接入
 
-- 已发布 [0.0.1](https://github.com/qianga3/STARDesign/releases/tag/0.0.1)。
-- 独立 iOS 工程已用 Xcode MCP 同时导入并链接五个产品，示例 App 构建通过。
-- 模块说明、Package 地址和接入步骤见 [README](../README.md)。
+- 已发布 [0.0.1](https://github.com/qianga3/STARDesign/releases/tag/0.0.1)。独立 iOS 工程已用 Xcode MCP 构建并链接五个产品，模块与接入见 [README](../README.md)。
 
 ## iPhone Duo 适配与交互验证
 

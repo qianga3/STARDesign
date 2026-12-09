@@ -40,6 +40,12 @@ https://github.com/qianga3/STARDesign.git
 
 使用 `CustomNavigationBarConfig(backgroundStyle: .frosted)` 选择磨砂，也可以选用 `.clear` 或默认的 `.gradient`。渐变颜色由 `backgroundColors` 配置。 [组件源码](Sources/STARUI/UI/CustomNavigationBar.swift) · [示例代码](STARDesign/PresentationDemos.swift)
 
+### Bottom Alert Window
+
+在当前 `main` 分支运行示例 App，从 **STARUI → 导航与弹层 → Bottom Alert Window** 进入。**Window** 使用调用页面所在场景的独立窗口，**Overlay** 在挂载的 SwiftUI 容器内显示。选好模式后点「打开第一层」，可以体验 520、420、220 pt 三层弹窗、列表滚到顶部后继续下拉关闭当前层，以及第三层输入和关闭全部。
+
+在 **Positions and Transitions** 中，停靠位置、入场方向和退场方向可分别选 **Top** 或 **Bottom**。点 **Show Popup** 预览。接入时创建 `BottomAlertPresenter(displayMode:)`，在宿主视图加 `.bottomAlert(presenter:)`，再调用 `show(position:appearFrom:disappearTo:content:)` 显示弹层。 [组件源码](Sources/STARUI/UI/BottomAlert/BottomAlertWindow.swift) · [示例代码](STARDesign/BottomAlertDemosView.swift)
+
 ### ToastBannerView
 
 在当前 `main` 分支运行示例 App，从 **STARUI → 导航与弹层 → ToastBannerView** 进入。选择 **Drop + fade** 或 **Fade**，再连续点击 **Simulate browsing update** 和 **Simulate editing update**。新提示触发时，旧提示立即隐藏，新提示从头播放所选动画并重新计时。连续触发相同内容也会重播。编辑提示可以点击 **View update**，关闭提示并更新计数。
