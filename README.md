@@ -46,6 +46,8 @@ https://github.com/qianga3/STARDesign.git
 
 在 **Positions and Transitions** 中，停靠位置、入场方向和退场方向可分别选 **Top** 或 **Bottom**。点 **Show Popup** 预览。接入时创建 `BottomAlertPresenter(displayMode:)`，在宿主视图加 `.bottomAlert(presenter:)`，再调用 `show(position:appearFrom:disappearTo:content:)` 显示弹层。 [组件源码](Sources/STARUI/UI/BottomAlert/BottomAlertWindow.swift) · [示例代码](STARDesign/BottomAlertDemosView.swift)
 
+传入 `backgroundBlurRadius: 2.5` 可启用示例中的背景模糊，默认值为 `0`。模糊作用于挂载 `.bottomAlert(presenter:)` 的宿主视图，Window 和 Overlay 都适用。最后一层关闭后，背景恢复清晰。
+
 ### ToastBannerView
 
 在当前 `main` 分支运行示例 App，从 **STARUI → 导航与弹层 → ToastBannerView** 进入。选择 **Drop + fade** 或 **Fade**，再连续点击 **Simulate browsing update** 和 **Simulate editing update**。新提示触发时，旧提示立即隐藏，新提示从头播放所选动画并重新计时。连续触发相同内容也会重播。编辑提示可以点击 **View update**，关闭提示并更新计数。

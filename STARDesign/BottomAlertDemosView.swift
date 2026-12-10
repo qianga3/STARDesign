@@ -3,8 +3,11 @@ import SwiftUI
 
 /// 用同一套弹层演示三层交互以及上下位置和转场。
 struct BottomAlertDemosView: View {
-    @State private var windowPresenter = BottomAlertPresenter()
-    @State private var overlayPresenter = BottomAlertPresenter(displayMode: .overlay)
+    @State private var windowPresenter = BottomAlertPresenter(backgroundBlurRadius: 2.5)
+    @State private var overlayPresenter = BottomAlertPresenter(
+        displayMode: .overlay,
+        backgroundBlurRadius: 2.5
+    )
     @State private var displayMode: BottomAlertDisplayMode = .window
     @State private var position: VerticalEdge = .bottom
     @State private var appearFrom: VerticalEdge = .bottom

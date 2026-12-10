@@ -23,6 +23,7 @@ public final class BottomAlertPresenter {
     }
 
     public let displayMode: BottomAlertDisplayMode
+    private let backgroundBlurRadius: CGFloat
 
     private(set) var entries: [Entry] = []
     @ObservationIgnored weak var window: UIWindow?
@@ -31,8 +32,14 @@ public final class BottomAlertPresenter {
 
     static let presentationAnimation = Animation.easeOut(duration: 0.25)
 
-    public init(displayMode: BottomAlertDisplayMode = .window) {
+    /// `backgroundBlurRadius` 控制弹层显示时宿主视图的模糊强度，默认值为 0。
+    public init(displayMode: BottomAlertDisplayMode = .window, backgroundBlurRadius: CGFloat = 0) {
         self.displayMode = displayMode
+        self.backgroundBlurRadius = max(0, backgroundBlurRadius)
+    }
+
+    fileprivate var activeBackgroundBlurRadius: CGFloat {
+        backgroundBlurRadius > 0 && !entries.isEmpty ? backgroundBlurRadius : 0
     }
 
     /// 弹层栈为空时显示。未指定方向时，入场跟随位置，退场跟随入场。
@@ -112,15 +119,17 @@ public final class BottomAlertPresenter {
 }
 
 public extension View {
-    /// 在当前视图挂载弹层。Overlay 的覆盖范围由挂载容器决定。
+    /// 在当前视图挂载弹层。背景模糊和 Overlay 的覆盖范围由挂载容器决定。
     @MainActor
     @ViewBuilder
     func bottomAlert(presenter: BottomAlertPresenter) -> some View {
+        let host = blur(radius: presenter.activeBackgroundBlurRadius)
+
         switch presenter.displayMode {
         case .window:
-            background { BottomAlertWindow(presenter: presenter) }
+            host.background { BottomAlertWindow(presenter: presenter) }
         case .overlay:
-            overlay { BottomAlertStack(presenter: presenter) }
+            host.overlay { BottomAlertStack(presenter: presenter) }
         }
     }
 }
