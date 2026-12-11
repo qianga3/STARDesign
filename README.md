@@ -42,11 +42,17 @@ https://github.com/qianga3/STARDesign.git
 
 ### Bottom Alert Window
 
-在当前 `main` 分支运行示例 App，从 **STARUI → 导航与弹层 → Bottom Alert Window** 进入。**Window** 使用调用页面所在场景的独立窗口，**Overlay** 在挂载的 SwiftUI 容器内显示。选好模式后点「打开第一层」，可以体验 520、420、220 pt 三层弹窗、列表滚到顶部后继续下拉关闭当前层，以及第三层输入和关闭全部。
+在当前 `main` 分支运行示例 App，从 **STARUI → 导航与弹层 → Bottom Alert Window** 进入。**Window** 使用当前场景的独立窗口，**Overlay** 在挂载的 SwiftUI 容器内显示。
 
-在 **Positions and Transitions** 中，停靠位置、入场方向和退场方向可分别选 **Top** 或 **Bottom**。点 **Show Popup** 预览。接入时创建 `BottomAlertPresenter(displayMode:)`，在宿主视图加 `.bottomAlert(presenter:)`，再调用 `show(position:appearFrom:disappearTo:content:)` 显示弹层。 [组件源码](Sources/STARUI/UI/BottomAlert/BottomAlertWindow.swift) · [示例代码](STARDesign/BottomAlertDemosView.swift)
+- 点 **Show Short Content** 试自适应高度。在 Window 模式下，面板先在屏幕外完成布局，再与遮罩和页面模糊一起入场。
+- 点「打开第一层」体验 520、420、220 pt 三层弹窗。在第三层输入后点「关闭 B」，第一层和第三层保留，第三层的输入及键盘继续可用。第二层退场后，Demo 依次显示该层的退场回调和本次关闭的完成回调。
+- 「下拉收起」和「点击空白收起」会应用于新打开的示例层。下拉可从把手发起，也可在列表滚到顶部后继续下拉。用 **Positions and Transitions** 分别选择停靠位置、入场和退场方向，点 **Show Popup** 预览。
 
-传入 `backgroundBlurRadius: 2.5` 可启用示例中的背景模糊，默认值为 `0`。模糊作用于挂载 `.bottomAlert(presenter:)` 的宿主视图，Window 和 Overlay 都适用。最后一层关闭后，背景恢复清晰。
+在当前 `main` 接入时，创建 `BottomAlertPresenter(displayMode:)`，在宿主视图加 `.bottomAlert(presenter:)`，调用 `show` 或 `present`。省略 `BottomAlertPanel` 的 `height` 会按内容布局，传入 `height` 可指定固定高度。
+
+每层可分别设置 `dismissOnDrag` 和 `dismissOnBackgroundTap`，默认都开启。保存成功展示时返回的 ID，用 `dismiss(id:completion:)` 关闭指定层。退场后先调用展示时传入的 `onDismiss`，再调用本次关闭的 `completion`。用 `dismissAll(completion:)` 关闭全部后接收完成回调。
+
+传入 `backgroundBlurRadius: 2.5` 可启用示例中的背景模糊，默认值为 `0`。模糊作用于挂载 `.bottomAlert(presenter:)` 的宿主视图，Window 和 Overlay 都适用。最后一层关闭后，背景恢复清晰。[组件源码](Sources/STARUI/UI/BottomAlert/BottomAlertWindow.swift) · [面板源码](Sources/STARUI/UI/BottomAlert/BottomAlertPanel.swift) · [示例代码](STARDesign/BottomAlertDemosView.swift)
 
 ### ToastBannerView
 

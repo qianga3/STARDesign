@@ -6,12 +6,12 @@ public struct BottomAlertPanel<Content: View>: View {
     @Environment(\.bottomAlertAvailableHeight) private var availableHeight
     @Environment(\.bottomAlertDragContext) private var drag
 
-    let height: CGFloat
+    let height: CGFloat?
     @ViewBuilder let content: () -> Content
 
     @GestureState private var isDragging = false
 
-    public init(height: CGFloat, @ViewBuilder content: @escaping () -> Content) {
+    public init(height: CGFloat? = nil, @ViewBuilder content: @escaping () -> Content) {
         self.height = height
         self.content = content
     }
@@ -23,12 +23,12 @@ public struct BottomAlertPanel<Content: View>: View {
                 .frame(width: 40, height: 5)
                 .frame(maxWidth: .infinity, minHeight: 38)
                 .contentShape(Rectangle())
-                .gesture(handleDrag)
+                .gesture(handleDrag, including: drag?.dismissOnDrag == true ? .all : .none)
 
             content()
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .frame(maxWidth: .infinity, maxHeight: height == nil ? nil : .infinity, alignment: .top)
         }
-        .frame(height: min(height, availableHeight))
+        .frame(height: height.map { min($0, availableHeight) })
         .background {
             UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28)
                 .fill(Color(.Colors.itineraryDateSelectedText))
@@ -60,6 +60,7 @@ public struct BottomAlertPanel<Content: View>: View {
 final class BottomAlertDragState {
     enum Source { case handle, scroll }
 
+    var entranceOffset: CGFloat?
     private(set) var offset: CGFloat = 0
     @ObservationIgnored private(set) var source: Source?
     @ObservationIgnored var panelHeight: CGFloat = 1
@@ -86,12 +87,14 @@ final class BottomAlertDragState {
 @MainActor
 public struct BottomAlertDragContext {
     let id: UUID
+    let dismissOnDrag: Bool
     let state: BottomAlertDragState
     weak var presenter: BottomAlertPresenter?
 
     public var isTop: Bool { presenter?.entries.last?.id == id }
 
     public func dismiss() {
+        guard isTop else { return }
         presenter?.dismiss(id: id)
     }
 
@@ -120,7 +123,9 @@ public struct BottomAlertScrollView<Content: View>: View {
         ScrollView {
             content()
                 .background {
-                    if let drag { BottomAlertScrollPan(drag: drag) }
+                    if let drag, drag.dismissOnDrag {
+                        BottomAlertScrollPan(drag: drag)
+                    }
                 }
         }
     }

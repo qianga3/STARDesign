@@ -8,6 +8,7 @@ struct BottomAlertDemosView: View {
         displayMode: .overlay,
         backgroundBlurRadius: 2.5
     )
+    @State private var dismissalDemo = BottomAlertDismissalDemoState()
     @State private var displayMode: BottomAlertDisplayMode = .window
     @State private var position: VerticalEdge = .bottom
     @State private var appearFrom: VerticalEdge = .bottom
@@ -26,10 +27,18 @@ struct BottomAlertDemosView: View {
     }
 
     private var contentView: some View {
-        ScrollView {
+        @Bindable var dismissalDemo = dismissalDemo
+
+        return ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Button {
-                    presenter.show { BottomAlertDemoLayer(level: 1) }
+                    presenter.show(
+                        dismissOnDrag: dismissalDemo.dismissOnDrag,
+                        dismissOnBackgroundTap: dismissalDemo.dismissOnBackgroundTap,
+                        onDismiss: { dismissalDemo.recordDismissal(of: 1) }
+                    ) {
+                        BottomAlertDemoLayer(level: 1, dismissalDemo: dismissalDemo)
+                    }
                 } label: {
                     DemoMenuLabel(title: "打开第一层")
                 }
@@ -41,8 +50,23 @@ struct BottomAlertDemosView: View {
                 }
                 .pickerStyle(.segmented)
 
+                Toggle("下拉收起", isOn: $dismissalDemo.dismissOnDrag)
+                Toggle("点击空白收起", isOn: $dismissalDemo.dismissOnBackgroundTap)
+
+                Button("Show Short Content") {
+                    presenter.show(
+                        dismissOnDrag: dismissalDemo.dismissOnDrag,
+                        dismissOnBackgroundTap: dismissalDemo.dismissOnBackgroundTap
+                    ) {
+                        BottomAlertShortContentDemo()
+                    }
+                }
+                .buttonStyle(.bordered)
+
                 Divider()
                 transitionControls
+                Divider()
+                BottomAlertDismissalLog(messages: dismissalDemo.messages)
             }
             .padding(24)
         }
@@ -58,7 +82,13 @@ struct BottomAlertDemosView: View {
             edgePicker("Disappear to", selection: $disappearTo)
 
             Button("Show Popup") {
-                presenter.show(position: position, appearFrom: appearFrom, disappearTo: disappearTo) {
+                presenter.show(
+                    position: position,
+                    appearFrom: appearFrom,
+                    disappearTo: disappearTo,
+                    dismissOnDrag: dismissalDemo.dismissOnDrag,
+                    dismissOnBackgroundTap: dismissalDemo.dismissOnBackgroundTap
+                ) {
                     BottomAlertTransitionDemo(position: position)
                 }
             }
@@ -75,6 +105,24 @@ struct BottomAlertDemosView: View {
             .labelsHidden()
             .pickerStyle(.segmented)
             .frame(maxWidth: 160)
+        }
+    }
+}
+
+private struct BottomAlertShortContentDemo: View {
+    @Environment(\.bottomAlertDragContext) private var drag
+
+    var body: some View {
+        BottomAlertPanel {
+            VStack(spacing: 12) {
+                Text("Short Content")
+                    .font(.headline)
+                Button("Close") { drag?.dismiss() }
+                    .buttonStyle(.bordered)
+            }
+            .foregroundStyle(Color(.Colors.itineraryDateSelectedBackground))
+            .padding(.horizontal, 24)
+            .padding(.bottom, 16)
         }
     }
 }
@@ -103,6 +151,7 @@ private struct BottomAlertDemoLayer: View {
     @Environment(\.bottomAlertDragContext) private var drag
 
     let level: Int
+    let dismissalDemo: BottomAlertDismissalDemoState
 
     var body: some View {
         BottomAlertPanel(height: height) {
@@ -116,8 +165,7 @@ private struct BottomAlertDemoLayer: View {
 
                 if level < 3 {
                     Button(level == 1 ? "打开第二层" : "打开第三层") {
-                        guard drag?.isTop == true else { return }
-                        presenter.present { BottomAlertDemoLayer(level: level + 1) }
+                        openNextLayer()
                     }
                     .buttonStyle(.borderedProminent)
                 }
@@ -134,12 +182,40 @@ private struct BottomAlertDemoLayer: View {
                     }
                 } else if level == 3 {
                     BottomAlertDemoInput()
-                    Button("关闭全部", action: presenter.dismissAll)
+                    HStack(spacing: 16) {
+                        Button("关闭 B", action: closeMiddleLayer)
+                            .disabled(dismissalDemo.middleLayerID == nil)
+                        Button("关闭全部", action: presenter.dismissAll)
+                    }
+
+                    BottomAlertDismissalLog(messages: dismissalDemo.messages, limit: 2)
                 }
             }
             .foregroundStyle(Color(.Colors.itineraryDateSelectedBackground))
             .padding(.horizontal, 24)
             .padding(.bottom, 16)
+        }
+    }
+
+    private func openNextLayer() {
+        guard drag?.isTop == true else { return }
+
+        let nextLevel = level + 1
+        let id = presenter.present(
+            dismissOnDrag: dismissalDemo.dismissOnDrag,
+            dismissOnBackgroundTap: dismissalDemo.dismissOnBackgroundTap,
+            onDismiss: { dismissalDemo.recordDismissal(of: nextLevel) }
+        ) {
+            BottomAlertDemoLayer(level: nextLevel, dismissalDemo: dismissalDemo)
+        }
+        if nextLevel == 2 { dismissalDemo.middleLayerID = id }
+    }
+
+    private func closeMiddleLayer() {
+        guard let id = dismissalDemo.middleLayerID else { return }
+        dismissalDemo.middleLayerID = nil
+        presenter.dismiss(id: id) {
+            dismissalDemo.messages.append("关闭 B 的完成回调")
         }
     }
 
@@ -149,6 +225,42 @@ private struct BottomAlertDemoLayer: View {
         case 2: 420
         default: 220
         }
+    }
+}
+
+@MainActor
+@Observable
+private final class BottomAlertDismissalDemoState {
+    var dismissOnDrag = true
+    var dismissOnBackgroundTap = true
+    var middleLayerID: UUID?
+    var messages: [LocalizedStringKey] = []
+
+    func recordDismissal(of level: Int) {
+        messages.append("第 \(level) 层退场回调")
+    }
+}
+
+private struct BottomAlertDismissalLog: View {
+    let messages: [LocalizedStringKey]
+    var limit: Int = .max
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("退场回调")
+                .fontWeight(.semibold)
+
+            if messages.isEmpty {
+                Text("暂无回调")
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(messages.indices.suffix(limit), id: \.self) { index in
+                    Text(messages[index])
+                }
+            }
+        }
+        .font(.caption)
+        .accessibilityElement(children: .contain)
     }
 }
 
