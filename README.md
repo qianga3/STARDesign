@@ -7,7 +7,7 @@ STARDesign 是面向 iOS 的 Swift Package，包含基础工具、SwiftUI 组件
 | 模块 | 功能 |
 | --- | --- |
 | [STARCore](Sources/STARCore) | 日志、网络状态监控、任务状态，以及 Bundle、Date 和 String 常用扩展。 |
-| [STARUI](Sources/STARUI) | SwiftUI 组件和修饰器，包括进度条、选择器、刻度尺、轮播、导航栏、弹窗、轻提示和多选行。 |
+| [STARUI](Sources/STARUI) | SwiftUI 组件和修饰器，包括进度条、选择器、刻度尺、轮播、导航栏、弹窗、轻提示、多选行和循环视频。 |
 | [STAREvents](Sources/STAREvents) | 统一上报事件和用户属性，支持 AppsFlyer 和 Mixpanel。 |
 | [STARNetworking](Sources/STARNetworking) | 基于 URLSession 的 HTTP 请求，提供参数编码、插件接口和 SSE 事件流。 |
 | [STARPayments](Sources/STARPayments) | 基于 RevenueCat 的应用内购买和订阅，支持查询商品、购买和恢复购买。 |
@@ -24,9 +24,33 @@ https://github.com/qianga3/STARDesign.git
 
 仓库为私有仓库，接入时需要使用具备读取权限的 GitHub 账号。
 
+## LoopingVideoPlayer
+
+`LoopingVideoPlayer(url:)` 是 STARUI 的本地视频组件。视频静音循环，按容器等比铺满并裁剪。离开页面或进入后台时暂停，系统开启「减少动态效果」时停在首帧。 [播放器源码](Sources/STARUI/UI/LoopingVideoPlayer.swift)
+
+接入时把本地视频加入 App target，再将资源 URL 传给组件。
+
+```swift
+import STARUI
+import SwiftUI
+
+struct LocalVideoExample: View {
+    var body: some View {
+        if let url = Bundle.main.url(forResource: "myVideo", withExtension: "mp4") {
+            LoopingVideoPlayer(url: url)
+                .frame(width: 100, height: 100)
+        }
+    }
+}
+```
+
 ## 示例项目
 
 打开 [STARDesign.xcodeproj](STARDesign.xcodeproj) 并运行 `STARDesign`。首页列出组件，点击条目进入独立详情页体验交互。
+
+### LinkedPagingView 共享 Header
+
+从 **STARUI → 交互示例 → LinkedPagingView** 进入。两页共用一个 Header，在文案右侧使用 `LoopingVideoPlayer` 播放 STAR207 首页的 `homeCreate.mp4`。 [Header 示例](STARDesign/LinkedPagingDemoView.swift) · [示例视频](STARDesign/Resources/homeCreate.mp4) · [播放器接入](#loopingvideoplayer)
 
 ### TripDetail
 

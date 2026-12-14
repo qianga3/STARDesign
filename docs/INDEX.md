@@ -6,6 +6,14 @@
 - [项目记忆](MEMORY.md) · 长期有效的项目决定。
 - [Package.swift](../Package.swift) · Swift Package 的产品、依赖和目标。
 - [STARUI 源码](../Sources/STARUI) · 组件与修饰器。
+
+## 视频播放
+
+- [LoopingVideoPlayer](../Sources/STARUI/UI/LoopingVideoPlayer.swift) · STARUI 的本地循环视频组件。 [接入说明](../README.md#loopingvideoplayer)
+
+## 示例
+
 - [示例 App 入口](../STARDesign/STARDesignApp.swift) · SwiftUI 入口。
 - [组件目录](../STARDesign/ContentView.swift) · 列表与详情路由。
+- [LinkedPagingView 共享 Header](../STARDesign/LinkedPagingDemoView.swift) · 视频播放组件在 Header 中的用法。 [示例视频](../STARDesign/Resources/homeCreate.mp4)
 - [TripDetail 交互对照与验收](TripDetail-STAR207.md) · 日期、卡片、贯穿式左滑和编辑排序。 [示例源码](../STARDesign/TripDetail/TripDetailDemo.swift)

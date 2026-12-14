@@ -13,7 +13,7 @@ struct ContentView: View {
                 }
 
                 Section("交互示例") {
-                    links([.tripDetail])
+                    links([.tripDetail, .linkedPaging])
                 }
 
                 Section("外观") {
@@ -48,6 +48,7 @@ private enum DemoComponent: String {
     case carousel = "ScalableCarouselView"
     case onboardingMultiSelect = "OB Multi-Select"
     case tripDetail = "TripDetail"
+    case linkedPaging = "LinkedPagingView"
     case navigationBar = "CustomNavigationBar"
     case alert = "SystemAlertView"
     case bottomAlertWindow = "Bottom Alert Window"
@@ -72,6 +73,7 @@ private enum DemoComponent: String {
         case .carousel: CarouselDemo()
         case .onboardingMultiSelect: OnboardingMultiSelectDemo()
         case .tripDetail: TripDetailDemo()
+        case .linkedPaging: LinkedPagingDemoView()
         case .navigationBar: CustomNavigationBarDemo()
         case .alert: AlertDemo()
         case .bottomAlertWindow: BottomAlertDemosView()
