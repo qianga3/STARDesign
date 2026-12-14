@@ -1,12 +1,15 @@
-# 当前交接 · 2026-12-11
+# 当前交接 · 2026-12-14
 
 ## 当前状态
 
-- [STARDesign](../Package.swift) 的五个产品在 `Sources/`。示例 App 引用本地 Package，[目录](../STARDesign/ContentView.swift) 有 20 个独立详情。
-- 项目资料在 Xcode 项目导航可查阅。
+- [STARDesign](../Package.swift) 提供五个产品，[示例目录](../STARDesign/ContentView.swift) 引用本地 Package。
+- STARUI 接入 Lottie 4.6.1。
+- LinkedPagingView Demo 共用或独立刷新用 loadingSmall，少于 7 条预取，每次 20 条、最多 60 条，Mock 150 ms。切换开关时重建。
+- 共享 Header 视频效果已确认。用 STARUI `LoopingVideoPlayer` 播放 STAR207 的 `homeCreate.mp4`。
 
 ## 验证
 
+- Xcode MCP 构建通过，Header 视频已入包，仅确认路径。18 Pro 此前已验分页阈值、开关、刷新与独立 Header 固定；横滑、吸顶及 Duo 已验。
 - 导航栏三档效果已确认。iPhone 18 Pro Max 已验首屏同色与同位置切换。Duo 已验展开保留通透和滚动位置。
 - iPhone 18 Pro Max 已验顶部 Toast 连续触发后重新入场并重新计时，支持下落和淡入、查看更新，上划无响应。效果已确认。
 - CodeGraph 已同步，已检索 BottomAlert、导航栏、Toast、OB 和 TripDetail。
@@ -18,7 +21,7 @@
 ## CustomPicker 示例
 
 - 关闭不适合浅色容器的深色覆盖渐变，改用系统文字颜色。首次收到选项布局后按当前选择居中。
-- iPhone 18 Pro 模拟器复现原问题，并确认修复版首次进入时「中杯」清晰可见且居中。点选后顶栏同步更新，滑动停下时最近选项吸附到中心。
+- iPhone 18 Pro 已验「中杯」首帧清晰居中、点选更新顶栏、停滑后吸附最近选项。
 
 ## 0.0.1 发布与接入
 
@@ -26,12 +29,12 @@
 
 ## iPhone Duo 适配与交互验证
 
-- Xcode MCP 构建并运行 iPhone Duo（iOS 27.1）。折叠外屏与展开内屏各覆盖目录和 17 个详情页的主要交互。两种尺寸均打开和关闭了半屏、全屏弹层。内屏使用 Device Hub 画布操作，以界面层级和模拟器内屏截图核对结果。
+- iPhone Duo（iOS 27.1）经 Xcode MCP 构建运行，两种尺寸覆盖目录、17 个详情页及半屏和全屏弹层。内屏由 Device Hub 操作，核对层级和截图。
 - [ScalableCarouselView](../Sources/STARUI/UI/ScalableCarouselView.swift) 裁剪到容器边界。点按按 ID 居中，页码随点按和横滑更新，窗口变化按当前页定位。内外屏已验左右点按、横滑、首末卡与返回。
 - 轮播示例使用系统背景、浅色渐变与 `PageIndicatorView`，卡片在 275pt 至 420pt 间适配。外屏第 2 页展开、内屏第 4 页折回，均保持当前页居中。
-- [ScaleRuler](../Sources/STARUI/UI/ScaleRuler.swift) 在视口变化时按已选值重新居中。原版同页展开时 19 跳到 0。最终版外屏选中 20 后展开仍为 20，另一次同进程内屏选到 30 后折叠、再次展开均保持 30 居中。
+- [ScaleRuler](../Sources/STARUI/UI/ScaleRuler.swift) 在视口变化时按已选值重新居中。修复展开时 19 跳到 0。外屏从 20 展开、内屏从 30 折叠再展开，均保持当前值居中。
 - 图片背景在两种状态均验证 PNG 导入、显示和移除。视频背景只验证本地 MP4 路径，移除在外屏验证。
-- 验证范围为示例 App 的单窗口和静止后的折叠切换。横向刻度尺正在拖动时切换、长日志展开以及下拉拉伸过程没有取得验证证据。独立截图扩展的屏幕倍率和示例弹层的多窗口场景选择列为后续按调用场景核验项。
+- 已验单窗口静止时折叠切换。刻度尺拖动中切换、长日志展开、下拉拉伸、独立截图倍率、弹层多窗口场景待验。
 
 ## STAR207 触觉反馈接入
 
