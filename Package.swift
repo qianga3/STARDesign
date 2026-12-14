@@ -16,6 +16,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/onevcat/Kingfisher.git", from: "8.0.0"),
+        .package(url: "https://github.com/airbnb/lottie-ios.git", from: "4.6.1"),
         .package(url: "https://github.com/AppsFlyerSDK/AppsFlyerFramework-Static", .upToNextMajor(from: "7.0.0")),
         .package(url: "https://github.com/mixpanel/mixpanel-swift.git", .upToNextMajor(from: "6.4.1")),
         .package(url: "https://github.com/RevenueCat/purchases-ios.git", .upToNextMajor(from: "5.80.0"))
@@ -26,7 +27,8 @@ let package = Package(
             name: "STARUI",
             dependencies: [
                 "STARCore",
-                .product(name: "Kingfisher", package: "Kingfisher")
+                .product(name: "Kingfisher", package: "Kingfisher"),
+                .product(name: "Lottie", package: "lottie-ios")
             ],
             resources: [.process("Resources")]
         ),

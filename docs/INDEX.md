@@ -11,6 +11,11 @@
 
 - [LoopingVideoPlayer](../Sources/STARUI/UI/LoopingVideoPlayer.swift) · STARUI 的本地循环视频组件。 [接入说明](../README.md#loopingvideoplayer)
 
+## 下拉刷新与分页加载
+
+- [LinkedPagingView](../Sources/STARUI/UI/LinkedPagingView.swift) · 共用或独立下拉刷新，向当前列表提供预取状态。 [接入与示例](../README.md#下拉刷新与分页加载)
+- [SmallLoadingView](../Sources/STARUI/UI/SmallLoadingView.swift) · 刷新与分页共用的 Lottie 加载组件。 [loadingSmall 动画](../Sources/STARUI/Resources/Animations/loadingSmall.json)
+
 ## 示例
 
 - [示例 App 入口](../STARDesign/STARDesignApp.swift) · SwiftUI 入口。

@@ -52,6 +52,16 @@ struct LocalVideoExample: View {
 
 从 **STARUI → 交互示例 → LinkedPagingView** 进入。两页共用一个 Header，在文案右侧使用 `LoopingVideoPlayer` 播放 STAR207 首页的 `homeCreate.mp4`。 [Header 示例](STARDesign/LinkedPagingDemoView.swift) · [示例视频](STARDesign/Resources/homeCreate.mp4) · [播放器接入](#loopingvideoplayer)
 
+#### 下拉刷新与分页加载
+
+在当前 `main` 的示例中，用右上角 **Options** 切换刷新模式和 **Load More**。
+
+- **Shared Refresh** 从共享 Header 上方显示加载动画，一次刷新两页。
+- **Independent Refresh** 只刷新当前列表，Header 和分类栏保持原位。
+- 开启 **Load More** 后，列表下方剩余少于 7 条时预取。每次模拟加载 0.15 秒并追加 20 条，每个列表最多 60 条。
+
+下拉超过阈值后松手，`loadingSmall` 会停留在加载位置，刷新结束后平滑收回。接入自定义数据时，通过 `LinkedPagingView` 的 `refresh` 参数传入 `.shared { ... }` 或 `.independent { page in ... }`。列表内容闭包的第二个参数标记当前页是否可触发预取，由调用方实现分页。 [容器源码](Sources/STARUI/UI/LinkedPagingView.swift) · [预取示例](STARDesign/LinkedPagingDemoView.swift) · [加载动画组件](Sources/STARUI/UI/SmallLoadingView.swift)
+
 ### TripDetail
 
 从 **STARUI → 交互示例 → TripDetail** 进入 10 天模拟行程。点日期可跳到对应分组，滚动列表会更新当前日期。浏览卡片用大色块，编辑卡片用同色缩略块。
